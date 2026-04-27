@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -64,7 +65,7 @@ type FileOps interface {
 type defaultFileOps struct{}
 
 func (d *defaultFileOps) ReadFile(path string) ([]byte, error) {
-	return os.ReadFile(path)
+	return os.ReadFile(filepath.Clean(path)) //nolint:gosec // path is from trusted plugin configuration
 }
 
 // Plugin implements the scafctl ProviderPlugin interface.
@@ -308,7 +309,7 @@ func (p *Plugin) parseValue(ctx context.Context, value any) (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch URL %q: %w", str, err)
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("HTTP request to %q failed with status %d", str, resp.StatusCode)

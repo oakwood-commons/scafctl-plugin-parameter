@@ -6,7 +6,6 @@ package parameter
 import (
 	"context"
 	"errors"
-	"net/http"
 	"testing"
 
 	sdkplugin "github.com/oakwood-commons/scafctl-plugin-sdk/plugin"
@@ -14,16 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-// mockHTTPClient is a mock HTTP client for testing.
-type mockHTTPClient struct {
-	Response *http.Response
-	Err      error
-}
-
-func (m *mockHTTPClient) Get(_ context.Context, _ string) (*http.Response, error) {
-	return m.Response, m.Err
-}
 
 // mockFileOps is a mock file operations for testing.
 type mockFileOps struct {
@@ -443,7 +432,7 @@ func TestStopProvider(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestPluginInterface(t *testing.T) {
+func TestPluginInterface(_ *testing.T) {
 	var _ sdkplugin.ProviderPlugin = (*Plugin)(nil)
 }
 
